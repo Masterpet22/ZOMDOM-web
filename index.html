@@ -230,7 +230,7 @@
             <button class="fullscreen" id="fullscreen" type="button" hidden>Pantalla completa</button>
         </footer>
     </main>
-    <script src="html5game/ZOMDOM.js?cachebust=596141583"></script>
+    <script src="html5game/ZOMDOM.js?cachebust=1382188240"></script>
     
     <script>
         window.addEventListener("load", GameMaker_Init);
@@ -247,6 +247,22 @@
                 }
             };
             canvas.addEventListener("pointerdown", unlockAudio);
+            const sendMenuPointer = (event, pressed) => {
+                const callback = window.gml_Script_gmcallback_puntero_despacho;
+                if (typeof callback !== "function") return;
+                const rect = canvas.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                callback(null, null, (event.clientX - rect.left) / rect.width,
+                    (event.clientY - rect.top) / rect.height, pressed);
+            };
+            canvas.addEventListener("pointermove", (event) => sendMenuPointer(event, false));
+            canvas.addEventListener("pointerleave", () => {
+                window.gml_Script_gmcallback_puntero_despacho?.(null, null, -1, -1, false);
+            });
+            canvas.addEventListener("pointerdown", (event) => {
+                if (event.isPrimary && event.button === 0) sendMenuPointer(event, true);
+            });
+
             window.addEventListener("keydown", unlockAudio);
 
             window.addEventListener("keydown", (event) => {
