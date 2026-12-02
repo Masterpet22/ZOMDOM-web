@@ -226,11 +226,11 @@
         </div>
         <footer class="controls">
             <span class="joystick" aria-hidden="true"></span>
-            <div class="keys"><span><kbd>WASD</kbd> o flechas</span><span><kbd>Shift</kbd> correr</span><span><kbd>Espacio</kbd> acción</span><span><kbd>R</kbd> reiniciar</span></div>
+            <div class="keys"><span><kbd>WASD</kbd> o flechas</span><span><kbd>Shift</kbd> correr</span><span><kbd>Espacio</kbd> acción</span><span><kbd>R</kbd> reiniciar</span><span><kbd>M</kbd> encargos</span></div>
             <button class="fullscreen" id="fullscreen" type="button" hidden>Pantalla completa</button>
         </footer>
     </main>
-    <script src="html5game/ZOMDOM.js?cachebust=1748046006"></script>
+    <script src="html5game/ZOMDOM.js?cachebust=206746475"></script>
     
     <script>
         window.addEventListener("load", GameMaker_Init);
@@ -238,6 +238,16 @@
             const monitor = document.getElementById("gm4html5_div_id");
             const canvas = document.getElementById("canvas");
             const control = document.getElementById("fullscreen");
+
+            // El runtime registra gestos de puntero. Tambien acepta el primer gesto de teclado.
+            const unlockAudio = () => {
+                const context = window.g_WebAudioContext;
+                if (context && context.state === "suspended") {
+                    context.resume().catch(() => {});
+                }
+            };
+            canvas.addEventListener("pointerdown", unlockAudio);
+            window.addEventListener("keydown", unlockAudio);
 
             window.addEventListener("keydown", (event) => {
                 const active = document.activeElement;
