@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="pragma" content="no-cache"/>
+    <title>ZOMDOM</title>
+    
+    <style>
+        :root {
+            color-scheme: dark;
+            --cabinet: #222d3b;
+            --bezel: #0d141d;
+            --blue: #527db0;
+            --red: #c96259;
+            --cream: #f6e4bd;
+            --muted: #bdc9cd;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            display: grid;
+            min-height: 100vh;
+            min-height: 100svh;
+            margin: 0;
+            place-items: center;
+            background: radial-gradient(ellipse at 50% 35%, #26384b, #111a27 70%, #0b121d);
+            color: var(--cream);
+            font: 1rem/1.4 "Segoe UI", sans-serif;
+        }
+
+        .cabinet {
+            --monitor: min(960px, calc(100vw - 204px), calc((100svh - 158px) * 16 / 9));
+            display: grid;
+            grid-template-columns: 78px var(--monitor) 78px;
+            grid-template-rows: 62px auto 62px;
+            padding: 8px;
+            border: 2px solid #3e5065;
+            border-radius: 21px 21px 14px 14px;
+            background: var(--cabinet);
+            box-shadow: 0 22px 55px #080e18b0, inset 0 0 0 3px #172230;
+        }
+
+        .marquee, .controls {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
+            gap: 14px;
+        }
+
+        .marquee {
+            align-self: start;
+            height: 53px;
+            border: 1px solid #4f657e;
+            border-radius: 12px 12px 3px 3px;
+            background: #172437;
+        }
+
+        .marquee::before, .marquee::after {
+            width: min(11vw, 95px);
+            height: 4px;
+            content: "";
+        }
+
+        .marquee::before { background: var(--blue); }
+        .marquee::after { background: var(--red); }
+
+        h1 {
+            margin: 0;
+            color: var(--cream);
+            font: 900 clamp(1.55rem, 4vw, 2.6rem)/1 "Bahnschrift", "Trebuchet MS", sans-serif;
+            letter-spacing: .06em;
+        }
+
+        .speaker {
+            display: grid;
+            place-content: center;
+            justify-items: center;
+            min-width: 0;
+            background: radial-gradient(circle, #53617370 1px, transparent 1.5px) center / 7px 7px, #1a2635;
+            border-block: 1px solid #34465b;
+        }
+
+        .speaker--left { border-left: 3px solid var(--blue); }
+        .speaker--right { border-right: 3px solid var(--red); }
+
+        .speaker img {
+            display: block;
+            width: 64px;
+            height: 80px;
+            image-rendering: pixelated;
+        }
+
+        .monitor {
+            display: grid;
+            place-items: center;
+            isolation: isolate;
+            min-width: 0;
+            position: relative;
+            outline: solid 5px var(--bezel);
+            background: var(--bezel);
+        }
+
+        #canvas {
+            display: block;
+            width: 100% !important;
+            height: auto !important;
+            aspect-ratio: 960 / 540;
+            image-rendering: pixelated;
+            background: #182432;
+            touch-action: none;
+        }
+
+        #canvas:focus-visible { outline: 2px solid var(--cream); outline-offset: -2px; }
+
+        :fullscreen.monitor { outline: none; }
+        :fullscreen.monitor #canvas {
+            width: min(100vw, calc(100vh * 16 / 9)) !important;
+        }
+
+        .controls {
+            align-self: end;
+            height: 53px;
+            justify-content: space-between;
+            padding: 0 clamp(10px, 4vw, 45px);
+            border-radius: 3px 3px 8px 8px;
+            background: #192433;
+            border-block: 1px solid #475b72;
+            color: var(--muted);
+            font-size: .8rem;
+        }
+
+        kbd { color: var(--cream); font: 700 .86rem/1 "Segoe UI", sans-serif; }
+        .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
+
+        .joystick {
+            position: relative;
+            width: 36px;
+            height: 14px;
+            flex: 0 0 auto;
+            border-radius: 50%;
+            background: #0d1621;
+            border: 2px solid #4a5f76;
+            margin-top: 14px;
+        }
+        .joystick::before {
+            position: absolute;
+            left: 15px;
+            top: -14px;
+            width: 5px;
+            height: 18px;
+            content: "";
+            background: #97a8b1;
+            transform: rotate(-16deg);
+        }
+        .joystick::after {
+            position: absolute;
+            top: -17px;
+            left: 7px;
+            width: 17px;
+            height: 15px;
+            border-radius: 50%;
+            content: "";
+            background: #bd554f;
+            border-top: 3px solid #ed9080;
+        }
+
+        .fullscreen {
+            padding: 6px 10px;
+            border: 1px solid #667d98;
+            border-radius: 3px;
+            background: #22344b;
+            color: var(--cream);
+            font: inherit;
+            cursor: pointer;
+        }
+        .fullscreen:hover { background: #324966; }
+        .fullscreen:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+
+        @media (max-width: 680px), (max-height: 400px) {
+            .cabinet {
+                --monitor: min(960px, calc(100vw - 38px), calc((100svh - 128px) * 16 / 9));
+                grid-template-columns: var(--monitor);
+                grid-template-rows: 48px auto 48px;
+            }
+            .speaker, .joystick { display: none; }
+            .marquee, .controls { height: 41px; }
+            .fullscreen { padding: 4px 8px; line-height: 1.15; }
+        }
+
+        @media (max-width: 380px) {
+            .keys { column-gap: 9px; }
+            .controls { font-size: .7rem; }
+            kbd { font-size: .75rem; }
+        }
+    </style>
+    
+    
+</head>
+
+
+<body>
+    
+    <main class="cabinet" aria-labelledby="title">
+        <header class="marquee"><h1 id="title">ZOMDOM</h1></header>
+        <div class="speaker speaker--left" aria-hidden="true">
+            <img src="html5game/guira.png" alt="" width="64" height="80">
+        </div>
+        <div class="monitor gm4html5_div_class" id="gm4html5_div_id">
+            
+            
+            <canvas id="canvas" width="960" height="540"
+                tabindex="0" aria-label="ZOMDOM, Calle Las Damas">
+                
+                <p>Tu navegador requiere compatibilidad con HTML5 Canvas para jugar.</p>
+            </canvas>
+            
+        </div>
+        <div class="speaker speaker--right" aria-hidden="true">
+            <img src="html5game/tambora.png" alt="" width="64" height="80">
+        </div>
+        <footer class="controls">
+            <span class="joystick" aria-hidden="true"></span>
+            <div class="keys"><span><kbd>WASD</kbd> o flechas</span><span><kbd>Shift</kbd> correr</span><span><kbd>Espacio</kbd> acción</span><span><kbd>R</kbd> reiniciar</span></div>
+            <button class="fullscreen" id="fullscreen" type="button" hidden>Pantalla completa</button>
+        </footer>
+    </main>
+    <script src="html5game/ZOMDOM.js?cachebust=763933803"></script>
+    
+    <script>
+        window.addEventListener("load", GameMaker_Init);
+        (() => {
+            const monitor = document.getElementById("gm4html5_div_id");
+            const canvas = document.getElementById("canvas");
+            const control = document.getElementById("fullscreen");
+
+            window.addEventListener("keydown", (event) => {
+                const active = document.activeElement;
+                if ((active === canvas || active === document.body)
+                    && (event.code === "Space" || event.code.startsWith("Arrow"))) {
+                    event.preventDefault();
+                }
+            });
+
+            if (document.fullscreenEnabled && monitor.requestFullscreen) {
+                control.hidden = false;
+                control.addEventListener("click", async () => {
+                    try {
+                        await monitor.requestFullscreen();
+                    } catch {
+                        // Embedded browsers can refuse fullscreen after reporting support.
+                    }
+                    canvas.focus({ preventScroll: true });
+                });
+                monitor.addEventListener("fullscreenchange", () => {
+                    if (!document.fullscreenElement) canvas.focus({ preventScroll: true });
+                });
+            }
+        })();
+    </script>
+    
+    
+</body>
+
+</html>
