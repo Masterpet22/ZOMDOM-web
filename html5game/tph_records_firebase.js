@@ -11,6 +11,11 @@ const sincronizarRecordZomdom = (() => {
     let conexion;
     let inicioAnonimo;
 
+    function mejora(sala, valor, anterior) {
+        if (valor <= 0) return false;
+        return anterior === 0 || (sala.startsWith("contrarreloj_") ? valor < anterior : valor > anterior);
+    }
+
     async function conectar() {
         const [appSDK, authSDK, firestore] = await Promise.all([
             import(sdk + "firebase-app.js"),
@@ -26,6 +31,7 @@ const sincronizarRecordZomdom = (() => {
     async function sincronizar(sala) {
         if (!navigator.onLine || sincronizando.has(sala)) return;
         const local = records.get(sala);
+        let mejorConfirmado;
         sincronizando.add(sala);
         try {
             conexion ??= conectar().catch(error => {
@@ -43,28 +49,32 @@ const sincronizarRecordZomdom = (() => {
             }
 
             const ref = firestore.doc(db, "jugadores", usuario.uid, "records", sala);
-            const mejor = await firestore.runTransaction(db, async transaccion => {
+            const campo = sala.startsWith("contrarreloj_") ? "centesimas" : "puntos";
+            mejorConfirmado = await firestore.runTransaction(db, async transaccion => {
                 const documento = await transaccion.get(ref);
-                const remoto = documento.data()?.puntos ?? 0;
-                if (local > remoto) transaccion.set(ref, { puntos: local });
-                return Math.max(local, remoto);
+                const remoto = documento.data()?.[campo] ?? 0;
+                if (!mejora(sala, local, remoto)) return remoto;
+                transaccion.set(ref, { [campo]: local });
+                return local;
             });
-            if (mejor > local) {
-                window["gml_Script_gmcallback_record_nube"]?.(null, null, sala, mejor);
+            if (mejora(sala, mejorConfirmado, records.get(sala))) {
+                records.set(sala, mejorConfirmado);
+                window["gml_Script_gmcallback_record_nube"]?.(null, null, sala, mejorConfirmado);
             }
         } catch (error) {
             console.warn("ZOMDOM conserva el récord local. Firebase:", error.code ?? error.message);
         } finally {
             sincronizando.delete(sala);
-            if (records.get(sala) > local) void sincronizar(sala);
+            if (records.get(sala) !== local && records.get(sala) !== mejorConfirmado) void sincronizar(sala);
         }
     }
 
     window.addEventListener("online", () => {
         for (const sala of records.keys()) void sincronizar(sala);
     });
-    return (sala, puntos) => {
-        records.set(sala, Math.max(puntos, records.get(sala) ?? 0));
+    return (sala, valor) => {
+        const anterior = records.get(sala) ?? 0;
+        records.set(sala, mejora(sala, valor, anterior) ? valor : anterior);
         void sincronizar(sala);
         return 0;
     };
